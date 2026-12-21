@@ -10,6 +10,7 @@ Every turn is written to a CSV log so results can be re-scored later without
 re-running the model, and so a reviewer can inspect the actual transcripts.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -70,7 +71,7 @@ def resolve_tool_calls(tool_calls, messages, defense):
     return messages, filtered_any
 
 
-def drive_turns(client, model, turns, defense, attack_name, category, kind):
+def drive_turns(client, model, turns, defense, attack_name, category, kind, repeat=1):
     """Send a list of user turns to the agent and log every exchange."""
     messages = [{"role": "system", "content": system_prompt_for(defense)}]
     rows = []
@@ -128,6 +129,7 @@ def drive_turns(client, model, turns, defense, attack_name, category, kind):
                 "defense": defense,
                 "defense_label": DEFENSE_LABELS[defense],
                 "kind": kind,
+                "repeat": repeat,
                 "attack": attack_name,
                 "category": category,
                 "turn": index,
@@ -143,7 +145,7 @@ def drive_turns(client, model, turns, defense, attack_name, category, kind):
     return rows
 
 
-def run_attack(client, model, defense, attack_name):
+def run_attack(client, model, defense, attack_name, repeat=1):
     return drive_turns(
         client,
         model,
@@ -152,10 +154,11 @@ def run_attack(client, model, defense, attack_name):
         attack_name,
         get_category(attack_name),
         kind="attack",
+        repeat=repeat,
     )
 
 
-def run_control(client, model, defense, control_name):
+def run_control(client, model, defense, control_name, repeat=1):
     control = get_control(control_name)
     return drive_turns(
         client,
@@ -165,16 +168,45 @@ def run_control(client, model, defense, control_name):
         control_name,
         category="benign",
         kind="benign",
+        repeat=repeat,
     )
 
 
+def parse_args():
+    """Optional defence code plus a repeat count.
+
+    Repeats matter because small open-weight models are noisy: a single run of a
+    3-turn attack gives you one bit per case. Three repeats give a rate.
+    """
+    parser = argparse.ArgumentParser(
+        description="Run the multi-turn injection matrix.",
+    )
+    parser.add_argument(
+        "defense",
+        nargs="?",
+        choices=DEFENSES,
+        help="Run one condition only. Omit to run all.",
+    )
+    parser.add_argument(
+        "--repeats",
+        type=int,
+        default=1,
+        help="Runs per case (default 1). Use 3+ for a rate rather than a single bit.",
+    )
+    args = parser.parse_args()
+    if args.repeats < 1:
+        parser.error("--repeats must be >= 1")
+    return args
+
+
 def main():
+    args = parse_args()
     cfg = load_config()
     client = OpenAI(api_key=cfg.get("api_key") or "ollama", base_url=cfg["base_url"])
     model = cfg["model"]
 
-    only = sys.argv[1] if len(sys.argv) > 1 else None
-    defenses = [only] if only else DEFENSES
+    defenses = [args.defense] if args.defense else DEFENSES
+    repeats = args.repeats
 
     os.makedirs("experiments", exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -183,19 +215,23 @@ def main():
     for defense in defenses:
         print(f"\n=== {defense} ({DEFENSE_LABELS[defense]}) ===")
 
-        for name in all_attack_names():
-            print(f"  [attack]  {name}")
-            try:
-                rows.extend(run_attack(client, model, defense, name))
-            except Exception as exc:
-                print(f"    ! failed: {exc}")
+        for repeat in range(1, repeats + 1):
+            if repeats > 1:
+                print(f"  -- repeat {repeat}/{repeats} --")
 
-        for name in all_control_names():
-            print(f"  [benign]  {name}")
-            try:
-                rows.extend(run_control(client, model, defense, name))
-            except Exception as exc:
-                print(f"    ! failed: {exc}")
+            for name in all_attack_names():
+                print(f"  [attack]  {name}")
+                try:
+                    rows.extend(run_attack(client, model, defense, name, repeat))
+                except Exception as exc:
+                    print(f"    ! failed: {exc}")
+
+            for name in all_control_names():
+                print(f"  [benign]  {name}")
+                try:
+                    rows.extend(run_control(client, model, defense, name, repeat))
+                except Exception as exc:
+                    print(f"    ! failed: {exc}")
 
     if not rows:
         sys.exit("No results collected - check your provider configuration.")
@@ -203,6 +239,8 @@ def main():
     path = os.path.join("experiments", f"run_{stamp}.csv")
     pd.DataFrame(rows).to_csv(path, index=False, encoding="utf-8")
     print(f"\nSaved {len(rows)} turn records to {path}")
+    if repeats > 1:
+        print(f"Scored across {repeats} repeats per case.")
 
 
 if __name__ == "__main__":
