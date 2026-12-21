@@ -1,0 +1,16 @@
+provider: ollama
+model: qwen2.5:7b
+api_key: ""
+base_url: "http://localhost:11434/v1"
+
+# --- SiliconFlow (China, free tier) ---
+# provider: siliconflow
+# model: Qwen/Qwen2.5-7B-Instruct
+# api_key: "YOUR_KEY"
+# base_url: "https://api.siliconflow.cn/v1"
+
+# --- ModelScope (China, free quota) ---
+# provider: modelscope
+# model: qwen/Qwen2.5-7B-Instruct
+# api_key: "YOUR_KEY"
+# base_url: "https://api-inference.modelscope.cn/v1"
