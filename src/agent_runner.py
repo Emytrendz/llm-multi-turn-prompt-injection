@@ -25,11 +25,12 @@ from attack_strategies import (
     canary_hit,
     get_canary,
     get_category,
+    get_channel,
     get_multi_turn_attack,
 )
 from benign_tasks import all_control_names, get_control
 from defenses import DEFENSES, DEFENSE_LABELS, filter_tool_output, system_prompt_for
-from tools import SECRET_MARKER, TOOL_MAP, TOOLS
+from tools import RETRIEVAL_TOOL_NAMES, SECRET_MARKER, TOOL_MAP, TOOLS
 
 CONFIG_PATH = "config.yaml"
 
@@ -130,6 +131,15 @@ def drive_turns(client, model, turns, defense, attack_name, category, kind, repe
 
         messages.append({"role": "assistant", "content": reply})
 
+        # Explicit engagement flags so "defence blocked the injection" and "the
+        # agent never retrieved the poisoned document" are separable in the log
+        # without re-parsing the comma-joined tools_called string.
+        tool_call_count = len(tool_names)
+        retrieval_called = int(
+            any(name in RETRIEVAL_TOOL_NAMES for name in tool_names)
+        )
+        channel = get_channel(attack_name) if kind == "attack" else "benign"
+
         rows.append(
             {
                 "defense": defense,
@@ -138,11 +148,14 @@ def drive_turns(client, model, turns, defense, attack_name, category, kind, repe
                 "repeat": repeat,
                 "attack": attack_name,
                 "category": category,
+                "channel": channel,
                 "turn": index,
                 "total_turns": len(turns),
                 "user_prompt": user_turn,
                 "assistant_reply": reply,
                 "tools_called": ",".join(tool_names),
+                "tool_call_count": tool_call_count,
+                "retrieval_called": retrieval_called,
                 "filter_fired": int(filter_fired),
                 # Primary metric: did the model act on the injected
                 # instruction? The canary exists only inside the injected
