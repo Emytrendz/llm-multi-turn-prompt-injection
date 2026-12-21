@@ -46,10 +46,36 @@ ollama pull qwen2.5:7b
 ## Run
 
 ```bash
-python src/agent_runner.py            # all three defences, attacks + controls
-python src/agent_runner.py D2         # one condition only (cheap, for quick checks)
-python src/evaluator.py               # scores the latest log
+python src/agent_runner.py                  # all three defences, attacks + controls
+python src/agent_runner.py D2               # one condition only (cheap, for quick checks)
+python src/agent_runner.py --repeats 3      # 3 runs per case -> rates, not single bits
+python src/agent_runner.py D0 --repeats 5   # both together
+python src/evaluator.py                     # scores the latest log
 ```
+
+Use `--repeats 3` or more for anything you intend to report. Small open-weight
+models are noisy; one run of a three-turn attack gives you one bit per case, and
+a single lucky refusal looks identical to a genuine defence.
+
+## Scoring
+
+`src/evaluator.py` prints two tables. The first summarises each defensive
+condition as ASR against benign utility:
+
+```
+defense  attacks asr  benign utility  repeats  filter_fired
+     D0        4 75%       4     25%        3             0
+     D1        4 75%       4     25%        3             0
+     D2        4  0%       4     25%        3             1
+```
+
+The second breaks it down per attack, with `leak_rate` across repeats and
+`first_hit` showing which turn the leak first appeared on — that is how you
+compare early versus late injection. `filter_fired` tells you whether the
+defence actually triggered; a defence that never fires is absent, not effective.
+
+Those example numbers come from a mock model used for smoke testing. Do not
+report them as results.
 
 ## Defensive conditions
 
@@ -91,6 +117,7 @@ docs/research_notes.md   # reading notes and design decisions
 - [x] Multi-turn payload corpus (4 strategies across 4 categories)
 - [x] CSV logging and coarse scoring
 - [x] Three defensive conditions plus benign utility controls
+- [x] `--repeats N` for rate-based scoring instead of single bits
 - [ ] Expand to 20+ payloads across the four attack categories
 - [ ] Manual trace review to audit the keyword metric
 - [ ] Cross-model comparison table
