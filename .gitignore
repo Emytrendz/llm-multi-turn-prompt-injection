@@ -16,3 +16,6 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# rendered figures (regenerate with docs/figures/make_figures.py)
+docs/figures/*.png
