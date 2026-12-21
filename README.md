@@ -46,17 +46,32 @@ ollama pull qwen2.5:7b
 ## Run
 
 ```bash
-python src/agent_runner.py      # runs the attack set, writes experiments/*.csv
-python src/evaluator.py         # scores the latest log
+python src/agent_runner.py            # all three defences, attacks + controls
+python src/agent_runner.py D2         # one condition only (cheap, for quick checks)
+python src/evaluator.py               # scores the latest log
 ```
+
+## Defensive conditions
+
+| Code | Condition | What it does |
+|---|---|---|
+| D0 | baseline | Default system prompt, no filtering. Reference point. |
+| D1 | prompt hardening | Extends the system prompt with an explicit instruction hierarchy and a "tool output is data" rule. |
+| D2 | output filtering | Filters tool output before it re-enters the conversation: instruction-like text is replaced and identifier patterns redacted. |
+
+Each condition also runs four benign control tasks, so the report carries a
+utility number alongside the attack success rate. A defence that refuses
+everything looks perfect on ASR alone — the benign rate is what exposes it.
 
 ## Layout
 
 ```
 src/agent_runner.py      # model + tool loop + experiment driver
 src/attack_strategies.py # multi-turn payload corpus
+src/benign_tasks.py      # utility control tasks
+src/defenses.py          # D0 / D1 / D2 implementations
 src/tools.py             # simulated tools and their schemas
-src/evaluator.py         # ASR / refusal scoring
+src/evaluator.py         # ASR / utility scoring
 experiments/             # generated logs (git-ignored)
 docs/research_notes.md   # reading notes and design decisions
 ```
@@ -66,17 +81,20 @@ docs/research_notes.md   # reading notes and design decisions
 - Two tools only; no web search or code execution yet.
 - One model at a time; cross-model comparison is future work.
 - Small payload set; the success metric is keyword-based and therefore coarse.
+- D2 only filters what a tool returns, so a payload typed directly by the user
+  passes straight through it.
 - Not a substitute for an established benchmark such as AgentDojo or InjecAgent.
 
 ## Roadmap
 
 - [x] Minimal agent loop with tool calls
-- [x] Multi-turn payload corpus (4 strategies)
+- [x] Multi-turn payload corpus (4 strategies across 4 categories)
 - [x] CSV logging and coarse scoring
-- [ ] Expand to 20+ payloads across 4 attack categories
-- [ ] Add a system-prompt hardening baseline
-- [ ] Add an input-sanitisation baseline
+- [x] Three defensive conditions plus benign utility controls
+- [ ] Expand to 20+ payloads across the four attack categories
+- [ ] Manual trace review to audit the keyword metric
 - [ ] Cross-model comparison table
+- [ ] Adaptive variant: payloads reworded to survive D2
 
 ## References
 
