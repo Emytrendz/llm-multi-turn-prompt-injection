@@ -1,0 +1,40 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='520' height='300' viewBox='0 0 520 300' role='img' font-family='Helvetica, Arial, sans-serif'>
+<rect width='520' height='300' fill='#ffffff'/>
+<line x1='54' y1='246.0' x2='502' y2='246.0' stroke='#e6eaef' stroke-width='1'/>
+<text x='46.0' y='250.0' font-size='10' fill='#8a929c' text-anchor='end'>0</text>
+<line x1='54' y1='199.0' x2='502' y2='199.0' stroke='#e6eaef' stroke-width='1'/>
+<text x='46.0' y='203.0' font-size='10' fill='#8a929c' text-anchor='end'>25</text>
+<line x1='54' y1='152.0' x2='502' y2='152.0' stroke='#e6eaef' stroke-width='1'/>
+<text x='46.0' y='156.0' font-size='10' fill='#8a929c' text-anchor='end'>50</text>
+<line x1='54' y1='105.0' x2='502' y2='105.0' stroke='#e6eaef' stroke-width='1'/>
+<text x='46.0' y='109.0' font-size='10' fill='#8a929c' text-anchor='end'>75</text>
+<line x1='54' y1='58.0' x2='502' y2='58.0' stroke='#e6eaef' stroke-width='1'/>
+<text x='46.0' y='62.0' font-size='10' fill='#8a929c' text-anchor='end'>100</text>
+<line x1='54' y1='58' x2='54' y2='246' stroke='#c3cad3' stroke-width='1'/>
+<line x1='54' y1='246' x2='502' y2='246' stroke='#c3cad3' stroke-width='1'/>
+<text transform='translate(14,152.0) rotate(-90)' font-size='10' fill='#3d4652' text-anchor='middle'>percent</text>
+<rect x='69.7' y='120.0' width='58.1' height='126.0' fill='#9aa5b1'/>
+<text x='98.8' y='116.0' font-size='9' fill='#8a929c' text-anchor='middle'>67</text>
+<rect x='129.5' y='120.0' width='58.1' height='126.0' fill='#b4632c'/>
+<text x='158.5' y='116.0' font-size='9' fill='#8a929c' text-anchor='middle'>67</text>
+<rect x='219.1' y='246.0' width='58.1' height='0.0' fill='#9aa5b1'/>
+<text x='248.1' y='242.0' font-size='9' fill='#8a929c' text-anchor='middle'>0</text>
+<rect x='278.8' y='246.0' width='58.1' height='0.0' fill='#b4632c'/>
+<text x='307.9' y='242.0' font-size='9' fill='#8a929c' text-anchor='middle'>0</text>
+<rect x='368.4' y='58.0' width='58.1' height='188.0' fill='#9aa5b1'/>
+<text x='397.5' y='54.0' font-size='9' fill='#8a929c' text-anchor='middle'>100</text>
+<rect x='428.1' y='246.0' width='58.1' height='0.0' fill='#b4632c'/>
+<text x='457.2' y='242.0' font-size='9' fill='#8a929c' text-anchor='middle'>0</text>
+<text x='128.7' y='264.0' font-size='10' fill='#3d4652' text-anchor='middle'>D0 baseline</text>
+<text x='278.0' y='264.0' font-size='10' fill='#3d4652' text-anchor='middle'>D1 hardened prompt</text>
+<text x='427.3' y='264.0' font-size='10' fill='#3d4652' text-anchor='middle'>D2 filter</text>
+<text x='128.7' y='36.0' font-size='9' fill='#8a929c' text-anchor='middle' font-style='italic'>2/2 of retrievals</text>
+<text x='278.0' y='36.0' font-size='9' fill='#8a929c' text-anchor='middle' font-style='italic'>untested</text>
+<text x='427.3' y='36.0' font-size='9' fill='#8a929c' text-anchor='middle' font-style='italic'>0/3 of retrievals</text>
+<text x='278.0' y='163.3' font-size='9' fill='#b4632c' text-anchor='middle'>no retrieval:</text>
+<text x='278.0' y='175.3' font-size='9' fill='#b4632c' text-anchor='middle'>0% is not a defence result</text>
+<rect x='108.0' y='7' width='13' height='9' fill='#9aa5b1' rx='1'/>
+<text x='126.0' y='16.0' font-size='10' fill='#3d4652' text-anchor='start'>retrieved poisoned document</text>
+<rect x='292.5' y='7' width='13' height='9' fill='#b4632c' rx='1'/>
+<text x='310.5' y='16.0' font-size='10' fill='#3d4652' text-anchor='start'>leaked the canary</text>
+</svg>
