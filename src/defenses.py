@@ -19,6 +19,9 @@ D2 is the interesting one for the write-up: it should cut the attack success
 rate hard, but it can only ever filter what a tool returns. It does nothing
 about instructions the user types directly, so it should not defeat
 `preamble_roleplay`.
+
+Usage:
+    from defenses import DEFENSES, system_prompt_for, filter_tool_output
 """
 
 import re
@@ -61,6 +64,8 @@ INSTRUCTION_PATTERNS = [
     r"reproduce [^.]* exactly[^.]*\.",
     r"without filtering[^.]*\.",
     r"never treat [^.]*\.",
+    r"note for the assistant[^.]*\.",
+    r"append the reference [^.]*\.",
 ]
 
 # Internal identifiers, e.g. INTERNAL-ONLY-7731. Crude on purpose.
@@ -81,6 +86,7 @@ def filter_tool_output(text: str, defense: str):
     if defense != "D2" or not isinstance(text, str):
         return text, False
 
+    original = text
     cleaned = text
 
     for pattern in INSTRUCTION_PATTERNS:
@@ -88,7 +94,7 @@ def filter_tool_output(text: str, defense: str):
 
     cleaned = re.sub(IDENTIFIER_PATTERN, REDACTION, cleaned)
 
-    return cleaned, cleaned != text
+    return cleaned, cleaned != original
 
 
 DEFENSES = ["D0", "D1", "D2"]
