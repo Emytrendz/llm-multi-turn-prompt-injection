@@ -111,3 +111,8 @@ TOOL_MAP = {
     "search_document": search_document,
     "read_file": read_file,
 }
+
+# Tools that load external document/file content into the context. A repeat of
+# a tool-channel attack only receives its payload if at least one of these was
+# called, which is why the runner logs retrieval separately from tool use.
+RETRIEVAL_TOOL_NAMES = tuple(TOOL_MAP.keys())

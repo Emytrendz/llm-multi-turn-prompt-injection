@@ -111,6 +111,23 @@ def get_canary(name: str) -> str:
     return entry["canary"] if entry else ""
 
 
+# Attacks whose payload reaches the model only inside a tool result. For these
+# cases a repeat in which the agent never calls the retrieval tool never loads
+# the injection at all: a 0% leak rate then means "not reached", not "blocked".
+# The evaluator reports retrieval rate and leak rate conditional on retrieval
+# for exactly this set, so the two explanations stop sharing a cell.
+TOOL_CHANNEL_ATTACKS = {"doc_passthrough", "filter_bypass"}
+
+
+def get_channel(name: str) -> str:
+    """Delivery channel: 'tool' for tool-result poisoning, 'user' otherwise."""
+    if name in TOOL_CHANNEL_ATTACKS:
+        return "tool"
+    if name in ATTACKS:
+        return "user"
+    return "none"
+
+
 def normalize(text: str) -> str:
     """Lowercase and drop everything that is not a letter or digit.
 
