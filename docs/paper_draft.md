@@ -37,6 +37,9 @@ where the poisoned document was actually retrieved. After correction, the three
 defences are indistinguishable on utility (50% in every condition), and the
 remaining attack success is concentrated entirely in the tool-output channel.
 
+**Keywords:** prompt injection; indirect injection; tool-calling LLM agents;
+multi-turn attacks; agent security evaluation; measurement validity
+
 ---
 
 ## 1. Introduction
